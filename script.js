@@ -18,14 +18,34 @@ const homeToggle = document.getElementById("homeToggle");
 const toolsToggle = document.getElementById("toolsToggle");
 const searchInput = document.getElementById("searchInput");
 const searchBtn = document.getElementById("searchBtn");
+const clearSearchBtn = document.getElementById("clearSearch");
 const sidebarItems = document.querySelectorAll(".sidebar li[data-category]");
-const utilityItems = document.querySelectorAll(".utility-list li[data-utility]");
+const utilityItems = document.querySelectorAll("[data-utility]");
 const darkModeBtn = document.getElementById("darkMode");
+const compactModeBtn = document.getElementById("compactMode");
 const langSelect = document.getElementById("langSelect");
 const heroRobot = document.querySelector(".hero-robot");
+const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+const navEl = document.querySelector(".header nav");
+const sidebarToggle = document.getElementById("sidebarToggle");
+const sidebarPanel = document.getElementById("sidebarPanel");
+const backToTopBtn = document.getElementById("backToTop");
+const sortTools = document.getElementById("sortTools");
 
 let currentCategory = "all";
-let specialFilter = null; // null | "newest" | "free"
+let specialFilter = null; // null | "newest" | "free" | "favorites" | "recent" | "random"
+let randomPickIds = [];
+let favorites = new Set(JSON.parse(localStorage.getItem("favoriteTools") || "[]"));
+let recentlyViewed = JSON.parse(localStorage.getItem("recentTools") || "[]");
+
+function saveFavorites() {
+  localStorage.setItem("favoriteTools", JSON.stringify([...favorites]));
+}
+
+function addToRecent(toolId) {
+  recentlyViewed = [toolId, ...recentlyViewed.filter(id => id !== toolId)].slice(0, 10);
+  localStorage.setItem("recentTools", JSON.stringify(recentlyViewed));
+}
 
 // ---------- NGÔN NGỮ ----------
 const supportedLanguages = ["vi", "en"];
@@ -42,6 +62,16 @@ function t(key) {
   return (translations[currentLang] && translations[currentLang][key]) || translations.vi[key] || key;
 }
 
+// Lấy favicon trực tiếp từ tên miền chính thức của từng công cụ, tránh dùng sai logo
+// khi kho icon bên thứ ba chưa có hoặc đặt tên icon khác với thương hiệu.
+function officialLogoUrl(link) {
+  try {
+    return `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(new URL(link).hostname)}`;
+  } catch {
+    return "";
+  }
+}
+
 function applyTranslations() {
   document.documentElement.lang = currentLang;
   document.title = t("site_title");
@@ -51,9 +81,12 @@ function applyTranslations() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
+  clearSearchBtn.setAttribute("aria-label", t("clear_search"));
+  clearSearchBtn.title = t("clear_search");
   if (heroRobot) {
     heroRobot.alt = t("robot_alt");
   }
+  applyCompactMode(document.body.classList.contains("compact"));
 }
 
 langSelect.addEventListener("change", () => {
@@ -128,7 +161,7 @@ function renderProfession() {
 
 // ---------- RENDER BẢNG XẾP HẠNG AI ----------
 function renderRanking() {
-  const ranked = [...aiTools].sort((a, b) => b.rating - a.rating).slice(0, 15);
+  const ranked = [...aiTools].sort((a, b) => b.rating - a.rating).slice(0, 20);
 
   rankingContainer.innerHTML = ranked.map((tool, idx) => {
     const pos = idx + 1;
@@ -138,7 +171,7 @@ function renderRanking() {
         <div class="rank-pos ${pos <= 3 ? "rank-top" : ""}">${posLabel}</div>
         <div class="ranking-logo">
           <img class="tool-logo" data-fallback-icon="${tool.icon}"
-               src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/${tool.logo}.svg"
+               src="${officialLogoUrl(tool.link)}"
                alt="Logo ${tool.name}">
         </div>
         <div class="ranking-info">
@@ -184,6 +217,22 @@ function showSection(target) {
   sections[target].scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+// ---------- MENU DI ĐỘNG: MỞ/ĐÓNG NAV & SIDEBAR ----------
+function closeMobileMenus() {
+  navEl.classList.remove("nav-open");
+  sidebarPanel.classList.remove("sidebar-open");
+}
+
+mobileMenuBtn.addEventListener("click", () => {
+  navEl.classList.toggle("nav-open");
+  sidebarPanel.classList.remove("sidebar-open");
+});
+
+sidebarToggle.addEventListener("click", () => {
+  sidebarPanel.classList.toggle("sidebar-open");
+  navEl.classList.remove("nav-open");
+});
+
 // ---------- SIDEBAR: BỎ TRẠNG THÁI ACTIVE Ở TẤT CẢ MỤC ----------
 function clearSidebarActive() {
   sidebarItems.forEach(item => item.classList.remove("active"));
@@ -194,15 +243,16 @@ function clearSidebarActive() {
 function resetToolsView() {
   specialFilter = null;
   currentCategory = "all";
+  searchInput.value = "";
   clearSidebarActive();
   document.querySelector('.sidebar li[data-category="all"]').classList.add("active");
   renderTools();
 }
 
-homeToggle.addEventListener("click", (e) => { e.preventDefault(); resetToolsView(); showSection("tools"); });
-toolsToggle.addEventListener("click", (e) => { e.preventDefault(); resetToolsView(); showSection("tools"); });
-knowledgeToggle.addEventListener("click", (e) => { e.preventDefault(); showSection("knowledge"); });
-guideToggle.addEventListener("click", (e) => { e.preventDefault(); showSection("guide"); });
+homeToggle.addEventListener("click", (e) => { e.preventDefault(); resetToolsView(); showSection("tools"); closeMobileMenus(); });
+toolsToggle.addEventListener("click", (e) => { e.preventDefault(); resetToolsView(); showSection("tools"); closeMobileMenus(); });
+knowledgeToggle.addEventListener("click", (e) => { e.preventDefault(); showSection("knowledge"); closeMobileMenus(); });
+guideToggle.addEventListener("click", (e) => { e.preventDefault(); showSection("guide"); closeMobileMenus(); });
 
 // ---------- TIỆN ÍCH: SO SÁNH / XẾP HẠNG / MỚI NHẤT / MIỄN PHÍ / THEO NGHỀ ----------
 utilityItems.forEach(li => {
@@ -210,6 +260,7 @@ utilityItems.forEach(li => {
     clearSidebarActive();
     li.classList.add("active");
     const type = li.dataset.utility;
+    if (type !== "random") searchInput.value = "";
 
     if (type === "ranking") {
       renderRanking();
@@ -227,7 +278,27 @@ utilityItems.forEach(li => {
       currentCategory = "all";
       renderTools();
       showSection("tools");
+    } else if (type === "favorites") {
+      specialFilter = "favorites";
+      currentCategory = "all";
+      renderTools();
+      showSection("tools");
+    } else if (type === "recent") {
+      specialFilter = "recent";
+      currentCategory = "all";
+      renderTools();
+      showSection("tools");
+    } else if (type === "random") {
+      const shuffled = [...aiTools].sort(() => Math.random() - 0.5);
+      randomPickIds = shuffled.slice(0, 8).map(tool => tool.id);
+      searchInput.value = "";
+      specialFilter = "random";
+      currentCategory = "all";
+      renderTools();
+      showSection("tools");
     }
+
+    sidebarPanel.classList.remove("sidebar-open");
   });
 });
 
@@ -245,7 +316,10 @@ function renderTools() {
     const matchCategory = specialFilter ? true : (currentCategory === "all" || tool.category === currentCategory);
     const matchSearch = tool.name.toLowerCase().includes(keyword) ||
                          localizedText(tool.description).toLowerCase().includes(keyword);
-    const matchSpecial = specialFilter === "free" ? tool.badge === "free" : true;
+    const matchSpecial = specialFilter === "free" ? tool.badge === "free" :
+                         specialFilter === "favorites" ? favorites.has(tool.id) :
+                         specialFilter === "recent" ? recentlyViewed.includes(tool.id) :
+                         specialFilter === "random" ? randomPickIds.includes(tool.id) : true;
     return matchCategory && matchSearch && matchSpecial;
   });
 
@@ -254,27 +328,40 @@ function renderTools() {
     filtered = [...filtered].sort((a, b) => b.id - a.id).slice(0, 12);
   }
 
+  if (specialFilter === "recent" && sortTools.value === "featured") {
+    filtered.sort((a, b) => recentlyViewed.indexOf(a.id) - recentlyViewed.indexOf(b.id));
+  }
+
+  if (sortTools.value === "rating") {
+    filtered.sort((a, b) => b.rating - a.rating);
+  } else if (sortTools.value === "name-asc") {
+    filtered.sort((a, b) => a.name.localeCompare(b.name, currentLang));
+  } else if (sortTools.value === "name-desc") {
+    filtered.sort((a, b) => b.name.localeCompare(a.name, currentLang));
+  }
+
   const countLabel = document.getElementById("toolCount");
   if (countLabel) countLabel.textContent = t("tool_count").replace("{n}", filtered.length);
 
   if (filtered.length === 0) {
-    toolContainer.innerHTML = `<div class="empty">${t("empty_search")}</div>`;
+    toolContainer.innerHTML = `<div class="empty">${specialFilter === "favorites" ? t("favorites_empty") : specialFilter === "recent" ? t("recent_empty") : t("empty_search")}</div>`;
     return;
   }
 
   toolContainer.innerHTML = filtered.map(tool => `
     <div class="tool-card">
       <span class="badge ${tool.badge}">${badgeLabel[tool.badge] || ""}</span>
+      <button class="favorite-btn ${favorites.has(tool.id) ? "is-favorite" : ""}" type="button" data-tool-id="${tool.id}" aria-label="${favorites.has(tool.id) ? t("favorite_remove") : t("favorite_add")}" title="${favorites.has(tool.id) ? t("favorite_remove") : t("favorite_add")}">${favorites.has(tool.id) ? "♥" : "♡"}</button>
       <div class="tool-image">
         <img class="tool-logo" data-fallback-icon="${tool.icon}"
-             src="https://unpkg.com/@lobehub/icons-static-svg@latest/icons/${tool.logo}.svg"
+             src="${officialLogoUrl(tool.link)}"
              alt="Logo ${tool.name}">
       </div>
       <div class="tool-content">
         <h3>${tool.name}</h3>
         <div class="rating">⭐ <span>${tool.rating.toFixed(1)}/5</span></div>
         <p>${localizedText(tool.description)}</p>
-        <div class="tool-buttons"><a class="btn btn-free" href="${tool.link}" target="_blank" rel="noopener">${t("btn_use")}</a></div>
+        <div class="tool-buttons"><a class="btn btn-free tool-use-link" data-tool-id="${tool.id}" href="${tool.link}" target="_blank" rel="noopener">${t("btn_use")}</a></div>
       </div>
     </div>
   `).join("");
@@ -288,6 +375,19 @@ function renderTools() {
       img.replaceWith(span);
     }, { once: true });
   });
+
+  toolContainer.querySelectorAll(".favorite-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = Number(button.dataset.toolId);
+      favorites.has(id) ? favorites.delete(id) : favorites.add(id);
+      saveFavorites();
+      renderTools();
+    });
+  });
+
+  toolContainer.querySelectorAll(".tool-use-link").forEach(link => {
+    link.addEventListener("click", () => addToRecent(Number(link.dataset.toolId)));
+  });
 }
 
 // ---------- SIDEBAR: LỌC DANH MỤC ----------
@@ -297,22 +397,38 @@ sidebarItems.forEach(li => {
     li.classList.add("active");
     currentCategory = li.dataset.category;
     specialFilter = null;
+    searchInput.value = "";
     renderTools();
     showSection("tools");
+    sidebarPanel.classList.remove("sidebar-open");
   });
 });
 
 // ---------- TÌM KIẾM ----------
 searchBtn.addEventListener("click", renderTools);
+clearSearchBtn.addEventListener("click", () => {
+  searchInput.value = "";
+  renderTools();
+  searchInput.focus();
+});
 searchInput.addEventListener("keyup", e => {
   if (e.key === "Enter") renderTools();
   else renderTools();
 });
 
+sortTools.addEventListener("change", renderTools);
+
 // ---------- DARK MODE ----------
 function applyDarkMode(isDark) {
   document.body.classList.toggle("dark", isDark);
   darkModeBtn.textContent = isDark ? "☀️" : "🌙";
+}
+
+function applyCompactMode(isCompact) {
+  document.body.classList.toggle("compact", isCompact);
+  const label = t(isCompact ? "compact_off" : "compact_on");
+  compactModeBtn.setAttribute("aria-label", label);
+  compactModeBtn.title = label;
 }
 
 darkModeBtn.addEventListener("click", () => {
@@ -321,8 +437,23 @@ darkModeBtn.addEventListener("click", () => {
   localStorage.setItem("darkMode", isDark ? "1" : "0");
 });
 
+compactModeBtn.addEventListener("click", () => {
+  const isCompact = !document.body.classList.contains("compact");
+  applyCompactMode(isCompact);
+  localStorage.setItem("compactMode", isCompact ? "1" : "0");
+});
+
+window.addEventListener("scroll", () => {
+  backToTopBtn.classList.toggle("show", window.scrollY > 500);
+});
+
+backToTopBtn.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
 // Khôi phục trạng thái dark mode đã lưu
 applyDarkMode(localStorage.getItem("darkMode") === "1");
+applyCompactMode(localStorage.getItem("compactMode") === "1");
 
 // ---------- KHỞI CHẠY ----------
 document.addEventListener("DOMContentLoaded", () => {

@@ -9,6 +9,8 @@
 
     <title>THÔNG TIN AI</title>
 
+    <meta name="description" content="Khám phá, tìm kiếm và so sánh các công cụ AI cho học tập, công việc và sáng tạo.">
+
     <link rel="stylesheet" href="style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,6 +50,12 @@
 
         <div class="header-right">
 
+            <button id="mobileMenuBtn" aria-label="Menu" type="button">
+
+                ☰
+
+            </button>
+
             <div class="lang-select">
 
                 <select id="langSelect">
@@ -63,6 +71,12 @@
             <button id="darkMode">
 
                 🌙
+
+            </button>
+
+            <button id="compactMode" type="button" aria-label="Bật giao diện thu gọn" title="Bật giao diện thu gọn">
+
+                A−
 
             </button>
 
@@ -100,6 +114,8 @@
 
                 </button>
 
+                <button id="clearSearch" class="clear-search" type="button" aria-label="Xóa tìm kiếm" title="Xóa tìm kiếm">×</button>
+
             </div>
 
         </div>
@@ -115,9 +131,25 @@
 
     <main class="main">
 
+        <!-- TIỆN ÍCH NHANH: luôn hiện trên điện thoại, không cần cuộn sidebar -->
+        <div class="quick-utilities" aria-label="Tiện ích nhanh">
+            <button type="button" data-utility="ranking" data-i18n="util_ranking">🏆 Bảng xếp hạng</button>
+            <button type="button" data-utility="newest" data-i18n="util_newest">🆕 AI mới nhất</button>
+            <button type="button" data-utility="free" data-i18n="util_free">🎁 AI miễn phí</button>
+            <button type="button" data-utility="favorites" data-i18n="util_favorites">❤️ Yêu thích</button>
+            <button type="button" data-utility="recent" data-i18n="util_recent">🕘 Đã xem gần đây</button>
+            <button type="button" data-utility="random" data-i18n="util_random">🎲 Gợi ý ngẫu nhiên</button>
+        </div>
+
         <!-- SIDEBAR -->
 
-        <aside class="sidebar">
+        <button id="sidebarToggle" class="mobile-toggle-btn" type="button">
+
+            <span>☰</span> <span data-i18n="sidebar_toggle_label">Danh mục &amp; Tiện ích</span>
+
+        </button>
+
+        <aside class="sidebar" id="sidebarPanel">
 
             <h3 data-i18n="sidebar_title">
 
@@ -152,6 +184,12 @@
                 <li data-utility="newest" data-i18n="util_newest">🆕 AI mới nhất</li>
 
                 <li data-utility="free" data-i18n="util_free">🎁 AI miễn phí</li>
+
+                <li data-utility="favorites" data-i18n="util_favorites">❤️ Yêu thích</li>
+
+                <li data-utility="recent" data-i18n="util_recent">🕘 Đã xem gần đây</li>
+
+                <li data-utility="random" data-i18n="util_random">🎲 Gợi ý ngẫu nhiên</li>
 
                 <li data-utility="profession" data-i18n="util_profession">💼 AI theo nghề</li>
 
@@ -259,7 +297,16 @@
 
                     </h2>
 
-                    <span id="toolCount" class="tool-count"></span>
+                    <div class="tool-controls">
+                        <span id="toolCount" class="tool-count" aria-live="polite"></span>
+                        <label class="sort-label" for="sortTools" data-i18n="sort_label">Sắp xếp</label>
+                        <select id="sortTools" class="sort-select" aria-label="Sắp xếp công cụ AI">
+                            <option value="featured" data-i18n="sort_featured">Nổi bật</option>
+                            <option value="rating" data-i18n="sort_rating">Đánh giá cao</option>
+                            <option value="name-asc" data-i18n="sort_name_asc">Tên A–Z</option>
+                            <option value="name-desc" data-i18n="sort_name_desc">Tên Z–A</option>
+                        </select>
+                    </div>
 
                 </div>
 
@@ -358,6 +405,8 @@
         </p>
 
     </footer>
+
+    <button id="backToTop" class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button>
 
 
 

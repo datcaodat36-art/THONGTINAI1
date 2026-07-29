@@ -48,6 +48,62 @@ const aiKnowledge = [
   }
 ];
 
+// Bổ sung để danh mục có đúng 100 công cụ. Mỗi mục dùng trang chính thức và
+// được xếp điểm tham khảo theo chất lượng, mức độ phổ biến và tính ứng dụng.
+const additionalAiTools = [
+  [52, "Leonardo AI", "image", "🎨", "leonardo", "Tạo ảnh AI linh hoạt với nhiều model và công cụ chỉnh sửa.", "Flexible AI image creation with multiple models and editing tools.", "free", 4.6, "https://leonardo.ai"],
+  [53, "Recraft", "image", "🖍️", "recraft", "Tạo hình minh hoạ, icon và đồ hoạ vector bằng AI.", "AI creation for illustrations, icons, and vector graphics.", "free", 4.6, "https://www.recraft.ai"],
+  [54, "Krea AI", "image", "✨", "krea", "Tạo và nâng cấp hình ảnh AI theo thời gian thực.", "Real-time AI image generation and enhancement.", "free", 4.5, "https://www.krea.ai"],
+  [55, "PhotoRoom", "image", "📷", "photoroom", "Xoá nền và tạo ảnh sản phẩm nhanh bằng AI.", "AI product-photo creation and background removal.", "free", 4.6, "https://www.photoroom.com"],
+  [56, "remove.bg", "image", "✂️", "removebg", "Tách nền ảnh tự động chỉ với một lần tải lên.", "Automatic image background removal in one upload.", "free", 4.5, "https://www.remove.bg"],
+  [57, "Microsoft Designer", "image", "🪄", "designer", "Thiết kế bài đăng và hình ảnh truyền thông bằng AI.", "AI-assisted social posts and visual design.", "free", 4.5, "https://designer.microsoft.com"],
+  [58, "Freepik AI", "image", "🖼️", "freepik", "Bộ công cụ tạo ảnh, mockup và chỉnh sửa thiết kế bằng AI.", "AI tools for images, mockups, and design editing.", "free", 4.5, "https://www.freepik.com/ai"],
+  [59, "Dreamina", "image", "🌈", "dreamina", "Tạo ảnh AI và nội dung sáng tạo trong hệ sinh thái CapCut.", "AI image generation for creative content in the CapCut ecosystem.", "free", 4.4, "https://dreamina.capcut.com"],
+  [60, "Figma AI", "image", "🎯", "figma", "Các tính năng AI hỗ trợ thiết kế giao diện và quy trình sản phẩm.", "AI features for interface design and product workflows.", "pro", 4.6, "https://www.figma.com/ai"],
+  [61, "Descript", "video", "🎙️", "descript", "Chỉnh sửa video và podcast bằng cách chỉnh sửa văn bản.", "Edit video and podcasts by editing the transcript.", "free", 4.6, "https://www.descript.com"],
+  [62, "OpusClip", "video", "📱", "opusclip", "Tự động cắt video dài thành các clip ngắn cho mạng xã hội.", "Turns long videos into social-ready short clips automatically.", "free", 4.6, "https://www.opus.pro"],
+  [63, "VEED", "video", "🎞️", "veed", "Tạo, dịch và thêm phụ đề video trực tuyến bằng AI.", "AI-assisted online video creation, translation, and captions.", "free", 4.5, "https://www.veed.io"],
+  [64, "Filmora AI", "video", "🎬", "filmora", "Trình dựng video có công cụ AI cho người mới bắt đầu.", "Beginner-friendly video editor with AI tools.", "free", 4.4, "https://filmora.wondershare.com"],
+  [65, "Adobe Premiere Pro", "video", "🎥", "premiere", "Dựng phim chuyên nghiệp với các tính năng AI của Adobe.", "Professional video editing with Adobe AI features.", "pro", 4.7, "https://www.adobe.com/products/premiere.html"],
+  [66, "Vidnoz AI", "video", "🧑‍💼", "vidnoz", "Tạo video avatar AI và thuyết minh đa ngôn ngữ.", "AI avatar videos with multilingual voiceovers.", "free", 4.4, "https://www.vidnoz.com"],
+  [67, "Akool", "video", "🧬", "akool", "Nền tảng video AI với avatar và dịch khuôn mặt.", "AI video platform for avatars and face translation.", "free", 4.4, "https://akool.com"],
+  [68, "GitLab Duo", "code", "🦊", "gitlab", "Trợ lý AI hỗ trợ toàn bộ vòng đời phát triển phần mềm.", "AI assistance across the software development lifecycle.", "pro", 4.5, "https://about.gitlab.com/gitlab-duo"],
+  [69, "Tabnine", "code", "⌨️", "tabnine", "Gợi ý và hoàn thành mã nguồn trong nhiều IDE.", "Code completion and suggestions across many IDEs.", "free", 4.4, "https://www.tabnine.com"],
+  [70, "Replit", "code", "⚙️", "replit", "Nền tảng lập trình trên web với AI Agent để tạo ứng dụng.", "Web development platform with an AI agent for building apps.", "free", 4.6, "https://replit.com"],
+  [71, "Devin", "code", "🤖", "devin", "AI agent hỗ trợ thực hiện tác vụ lập trình phức tạp.", "AI agent for handling multi-step software tasks.", "pro", 4.5, "https://devin.ai"],
+  [72, "Sourcegraph Cody", "code", "🔎", "sourcegraph", "Trợ lý hiểu codebase để tìm kiếm và viết mã.", "Codebase-aware assistant for search and coding.", "free", 4.4, "https://sourcegraph.com/cody"],
+  [73, "JetBrains AI Assistant", "code", "🧩", "jetbrains", "Trợ lý AI tích hợp trong các IDE của JetBrains.", "AI assistant built into JetBrains IDEs.", "pro", 4.5, "https://www.jetbrains.com/ai"],
+  [74, "Continue", "code", "🔁", "continue", "Trợ lý lập trình mã nguồn mở, có thể dùng model riêng.", "Open-source coding assistant that can use your choice of models.", "free", 4.4, "https://www.continue.dev"],
+  [75, "Aider", "code", "🛠️", "aider", "Công cụ AI chạy trong terminal để lập trình cùng Git.", "Terminal-based AI pair programmer that works with Git.", "free", 4.5, "https://aider.chat"],
+  [76, "v0", "code", "⚡", "v0", "Tạo giao diện web từ mô tả bằng ngôn ngữ tự nhiên.", "Generates web interfaces from natural-language descriptions.", "free", 4.6, "https://v0.dev"],
+  [77, "Bolt.new", "code", "⚡", "bolt", "Tạo và chạy ứng dụng web ngay trong trình duyệt với AI.", "Build and run web apps in the browser with AI.", "free", 4.6, "https://bolt.new"],
+  [78, "Lovable", "code", "💜", "lovable", "Tạo ứng dụng web từ yêu cầu bằng ngôn ngữ tự nhiên.", "Creates web applications from natural-language requirements.", "free", 4.6, "https://lovable.dev"],
+  [79, "Firebase Studio", "code", "🔥", "firebase", "Môi trường phát triển ứng dụng AI trên nền tảng Firebase.", "AI application development environment on Firebase.", "free", 4.5, "https://firebase.studio"],
+  [80, "Phind", "code", "🔍", "phind", "Công cụ tìm kiếm và trợ lý AI tối ưu cho lập trình viên.", "AI search and assistant optimized for developers.", "free", 4.5, "https://www.phind.com"],
+  [81, "HuggingChat", "chat", "🤗", "huggingface", "Trợ lý hội thoại miễn phí từ hệ sinh thái Hugging Face.", "Free conversational assistant from the Hugging Face ecosystem.", "free", 4.4, "https://huggingface.co/chat"],
+  [82, "Poe", "chat", "💬", "poe", "Một nơi để dùng và so sánh nhiều chatbot AI khác nhau.", "One place to use and compare many AI chatbots.", "free", 4.5, "https://poe.com"],
+  [83, "You.com", "chat", "🌐", "you", "Tìm kiếm và trò chuyện với AI có hỗ trợ nghiên cứu.", "AI search and chat with research support.", "free", 4.4, "https://you.com"],
+  [84, "Character.AI", "chat", "🗨️", "characterai", "Tạo và trò chuyện với các nhân vật AI tuỳ biến.", "Create and chat with customizable AI characters.", "free", 4.4, "https://character.ai"],
+  [85, "NotebookLM", "study", "📓", "notebooklm", "Nghiên cứu và hỏi đáp trực tiếp trên tài liệu của bạn.", "Research and ask questions directly across your own sources.", "free", 4.8, "https://notebooklm.google.com"],
+  [86, "Elicit", "study", "🔬", "elicit", "Trợ lý AI để tìm, tóm tắt và phân tích nghiên cứu.", "AI assistant for finding, summarizing, and analyzing research.", "free", 4.6, "https://elicit.com"],
+  [87, "Consensus", "study", "📚", "consensus", "Tìm câu trả lời dựa trên các bài báo khoa học.", "Find evidence-based answers from scientific papers.", "free", 4.6, "https://consensus.app"],
+  [88, "Scite", "study", "📖", "scite", "Phân tích trích dẫn khoa học và ngữ cảnh của chúng.", "Analyzes scientific citations and their context.", "pro", 4.5, "https://scite.ai"],
+  [89, "Otter.ai", "study", "📝", "otter", "Ghi âm, chép lời và tóm tắt cuộc họp bằng AI.", "AI meeting transcription, notes, and summaries.", "free", 4.6, "https://otter.ai"],
+  [90, "Photomath", "study", "➗", "photomath", "Quét bài toán và nhận hướng dẫn giải từng bước.", "Scan math problems and get step-by-step solutions.", "free", 4.5, "https://photomath.com"],
+  [91, "Brainly AI", "study", "🧠", "brainly", "Hỗ trợ giải bài tập và giải thích kiến thức cho học sinh.", "Homework help and explanations for students.", "free", 4.4, "https://brainly.com"],
+  [92, "ELSA Speak", "study", "🗣️", "elsa", "Luyện phát âm tiếng Anh với phản hồi AI cá nhân hoá.", "Practice English pronunciation with personalized AI feedback.", "free", 4.5, "https://elsaspeak.com"],
+  [93, "ElevenLabs", "study", "🔊", "elevenlabs", "Tạo giọng nói AI tự nhiên cho nội dung và học tập.", "Natural AI voices for content and learning.", "free", 4.7, "https://elevenlabs.io"],
+  [94, "Jasper", "chat", "✍️", "jasper", "Trợ lý AI chuyên viết nội dung và marketing.", "AI assistant focused on marketing and content creation.", "pro", 4.5, "https://www.jasper.ai"],
+  [95, "Copy.ai", "chat", "📣", "copyai", "Tạo nội dung marketing và tự động hoá quy trình bán hàng.", "Marketing copy generation and sales-workflow automation.", "free", 4.4, "https://www.copy.ai"],
+  [96, "Writesonic", "chat", "📝", "writesonic", "Viết nội dung, SEO và làm việc với AI agent.", "AI writing, SEO, and agentic workflows.", "free", 4.4, "https://writesonic.com"],
+  [97, "HubSpot Breeze", "chat", "🧡", "hubspot", "Các tính năng AI cho marketing, bán hàng và chăm sóc khách hàng.", "AI features for marketing, sales, and customer service.", "pro", 4.5, "https://www.hubspot.com/products/artificial-intelligence"],
+  [98, "Salesforce Einstein", "chat", "☁️", "salesforce", "AI cho dữ liệu khách hàng, bán hàng và dịch vụ doanh nghiệp.", "Enterprise AI for customer data, sales, and service.", "pro", 4.5, "https://www.salesforce.com/ai"],
+  [99, "Suno", "study", "🎵", "suno", "Tạo bài nhạc và bài hát từ mô tả bằng AI.", "Generate songs and music from text descriptions.", "free", 4.6, "https://suno.com"],
+  [100, "Udio", "study", "🎼", "udio", "Tạo nhạc AI với khả năng tuỳ chỉnh phong cách và lời bài hát.", "AI music generation with customizable style and lyrics.", "free", 4.5, "https://www.udio.com"]
+].map(([id, name, category, icon, logo, vi, en, badge, rating, link]) => ({
+  id, name, category, icon, logo, description: { vi, en }, badge, rating, link
+}));
+
 // =======================================
 // DU LIEU SONG NGU: HUONG DAN SU DUNG AI
 // =======================================
@@ -831,6 +887,8 @@ const aiTools = [
     link: "https://capcut.com"
   }
 ];
+
+aiTools.push(...additionalAiTools);
 
 // =======================================
 // DU LIEU SONG NGU: AI THEO NGHE
